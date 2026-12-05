@@ -1,6 +1,6 @@
-# Waqt — Privacy Policy site
+# Salah — Qibla Quran — Privacy Policy site
 
-Static privacy policy for **Waqt** (prayer times, qibla and adhan), published on GitHub Pages.
+Static privacy policy for **Salah — Qibla Quran** (prayer times, qibla and adhan), published on GitHub Pages.
 
 Live URL: https://sama-business.github.io/salah-qibla-quran-privacy/
 
@@ -36,7 +36,7 @@ sees them (both stores reject unreachable contacts):
 
 - [ ] **Publisher name** — currently “Sama Business”. Must match the developer name shown on the
       store listing and the legal entity in the Play developer account.
-- [ ] **privacy@waqt.app** — currently matches the address already printed in the app’s
+- [ ] **privacy@salah-qibla-quran.app** — currently matches the address already printed in the app’s
       About & Privacy screen. Confirm the mailbox exists and receives mail from outside your domain.
 - [ ] Add this URL to the app: `lib/features/more/privacy_screen.dart` describes the practice in
       prose but has no link. Play requires the store-listing policy URL and the in-app link to
@@ -68,6 +68,16 @@ diagnostics and geocoding mean you must declare both.
 **Play Families / target audience**: if you declare children in the target audience, Crashlytics
 counts as device telemetry, which is permitted, but you must also pass the Families content program.
 The simplest compliant position is general audience (13+).
+
+## History
+
+| Effective | Change |
+|---|---|
+| 6 Dec 2026 | Product renamed **Waqt → Salah — Qibla Quran**; support contact moved to privacy@salah-qibla-quran.app. Data practices unchanged. |
+| 5 Dec 2026 | First published policy, written from the app's actual behaviour. |
+
+`index.html` and `PRIVACY_POLICY.md` must carry the same text; `git log -p` on this repo is the
+record of what users were told on any given date.
 
 ## Notes
 
