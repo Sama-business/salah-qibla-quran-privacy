@@ -4,9 +4,11 @@
 **Publisher:** Sama Business
 **Effective:** 6 December 2026
 **Contact:** privacy@salah-qibla-quran.app
+**Rendered at:** https://sama-business.github.io/salah-qibla-quran-privacy/privacy/
 
-> This file is the source of truth for the hosted page (`index.html`). Edit both, or edit this and
-> regenerate the HTML. Keep them identical.
+> Edit this file and `privacy/index.html` together — the HTML is what users and store reviewers
+> see, this markdown is the readable source and the raw-file link.
+
 
 ## The short version
 
