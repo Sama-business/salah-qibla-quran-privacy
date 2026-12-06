@@ -5,6 +5,7 @@
 **Effective:** 6 December 2026
 **Contact:** privacy@salah-qibla-quran.app
 **Rendered at:** https://sama-business.github.io/salah-qibla-quran-privacy/privacy/
+**Companion document:** [Terms of Service](TERMS.md) — https://sama-business.github.io/salah-qibla-quran-privacy/terms/
 
 > Edit this file and `privacy/index.html` together — the HTML is what users and store reviewers
 > see, this markdown is the readable source and the raw-file link.

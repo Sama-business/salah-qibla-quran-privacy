@@ -5,6 +5,9 @@ Prayer times, qibla and adhan — for the diaspora, without the surveillance.
 Rendered as the site root: https://sama-business.github.io/salah-qibla-quran-privacy/
 Source of the same page: `index.html` (keep the two in step).
 
+The site also publishes the [privacy policy](PRIVACY_POLICY.md) at `/privacy/` and
+[terms of service](TERMS.md) at `/terms/`.
+
 ## What the app is
 
 Salah calculates the five daily prayers for your location, points you toward the qibla, and plays
@@ -31,6 +34,7 @@ described in the policy: the place-name lookup you trigger (handled by Apple or 
 reports (Firebase Crashlytics). There is no account to delete and no database of you to export.
 
 - **Privacy policy:** [/privacy/](PRIVACY_POLICY.md) — effective 6 December 2026
+- **Terms of service:** [/terms/](TERMS.md) — effective 6 December 2026
 - **Data contact:** privacy@salah-qibla-quran.app
 - **Publisher:** Sama Business
 

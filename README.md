@@ -1,12 +1,13 @@
 # Salah — Qibla Quran — public site
 
-Static landing page + privacy policy for **Salah — Qibla Quran** (prayer times, qibla and adhan),
-published on GitHub Pages.
+Static landing page, privacy policy and terms of service for **Salah — Qibla Quran** (prayer times,
+qibla and adhan), published on GitHub Pages.
 
 | Page | URL |
 |---|---|
 | Home | https://sama-business.github.io/salah-qibla-quran-privacy/ |
 | Privacy policy | https://sama-business.github.io/salah-qibla-quran-privacy/privacy/ |
+| Terms of service | https://sama-business.github.io/salah-qibla-quran-privacy/terms/ |
 
 ⚠ **GitHub Pages is not enabled yet** — both URLs 404 until repo Settings → Pages →
 Source: *Deploy from a branch* → `main` / `/ (root)`.
@@ -19,6 +20,8 @@ Source: *Deploy from a branch* → `main` / `/ (root)`.
 | `HOME.md` | Landing page in markdown — the readable source; keep it in step with `index.html`. |
 | `privacy/index.html` | The policy users and store reviewers see. |
 | `PRIVACY_POLICY.md` | Policy in markdown — source of truth and the raw-file link. |
+| `terms/index.html` | The terms of service users and store reviewers see. |
+| `TERMS.md` | Terms in markdown — source of truth and the raw-file link. |
 | `assets/site.css` | One stylesheet, same-origin, shared by both pages. |
 | `.nojekyll` | Serve the files as-is, no Jekyll build. |
 
@@ -32,6 +35,8 @@ A privacy site that phoned home would be the joke.
    Landing: edit `HOME.md` **and** `index.html` to say the same things. They are deliberately
    *shaped* differently — the markdown lists the four surfaces as a table, the HTML renders them
    as cards — so compare substance, not markup.
+   Terms: edit `TERMS.md` **and** `terms/index.html`. Section 12 (governing law) is rendered with
+   the `.todo` style so an unfinished clause is visible rather than buried — keep that.
 2. Bump **Effective** in the policy (both files) on any material change, and add a History row here.
 3. Push to `main`; Pages republishes within a minute or two.
 
@@ -58,6 +63,13 @@ summary — before shipping.
 - [ ] **Add the policy URL to the app**: `apps/waqt/lib/features/more/privacy_screen.dart` describes
       the practice in prose but has no link. Play requires the store-listing policy URL and the
       in-app link to resolve to the same document — use `/privacy/`, not the site root.
+- [ ] **Governing law in the terms is a marked placeholder** — section 12 of `TERMS.md` and
+      `terms/index.html` still reads `__________`. Fill it with the jurisdiction of the entity named
+      on the Play developer account and App Store Connect before publishing.
+- [ ] **Add both URLs to the store consoles**: Play has a dedicated *Terms of service* field, and
+      App Store Connect takes the privacy policy URL plus (for subscriptions) the terms link in the
+      App Review information. The subscription clauses (section 5) are already written for the
+      RevenueCat work in plan 02-03, even though purchases are not live yet.
 - [ ] **In-app disclosure is thinner than the policy**: the screen predates Firebase Crashlytics and
       does not mention crash reports. Align it before submission.
 
@@ -91,6 +103,9 @@ content program. General audience (13+) is the simpler compliant position.
 
 | Effective | Change |
 |---|---|
+| 6 Dec 2026 | Terms of service added at `/terms/` (`TERMS.md` + `terms/index.html`), written for
+      the app as it is: calculations-not-rulings disclaimer, store-handled subscriptions, no account.
+      Governing law left as a visible placeholder. |
 | 6 Dec 2026 | Site restructured: landing page at the root, policy moved to `/privacy/`; shared `assets/site.css`. Product renamed Waqt → Salah — Qibla Quran and contact moved to privacy@salah-qibla-quran.app. Data practices unchanged. |
 | 5 Dec 2026 | First published policy, written from the app's actual behaviour. |
 

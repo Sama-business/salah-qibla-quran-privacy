@@ -55,3 +55,7 @@
   @media (prefers-color-scheme: dark) { .cta a { color: #0d1512; } }
   .quiet { font-size: .85rem; color: var(--muted); }
 
+
+  /* a clause that is knowingly unfinished, shown as such rather than hidden */
+  .todo { background: var(--accent-soft); border-left: 4px solid var(--accent);
+          padding: .75rem .9rem; border-radius: 8px; }
