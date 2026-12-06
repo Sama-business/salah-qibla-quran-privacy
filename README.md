@@ -27,8 +27,11 @@ A privacy site that phoned home would be the joke.
 
 ## Updating
 
-1. Policy: edit `PRIVACY_POLICY.md` **and** `privacy/index.html` so they stay identical.
-   Landing: edit `HOME.md` **and** `index.html`.
+1. Policy: edit `PRIVACY_POLICY.md` **and** `privacy/index.html` so they stay identical — same
+   headings, same wording (verified: 16 headings on each side, no drift).
+   Landing: edit `HOME.md` **and** `index.html` to say the same things. They are deliberately
+   *shaped* differently — the markdown lists the four surfaces as a table, the HTML renders them
+   as cards — so compare substance, not markup.
 2. Bump **Effective** in the policy (both files) on any material change, and add a History row here.
 3. Push to `main`; Pages republishes within a minute or two.
 
