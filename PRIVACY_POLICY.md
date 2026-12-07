@@ -13,7 +13,7 @@
 
 ## The short version
 
-- There is no profile and no login screen. Our backend automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). Email sign-in is available if you choose it; Sign in with Apple / Google arrive with the account features. We never learn who you are unless you choose to tell us.
+- There is no login screen and no social profile. Our backend automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). Email sign-in is available if you choose it; Sign in with Apple / Google arrive with the account features. The backend now also carries account tools — data export and deletion with a 30-day grace window — which reach the app with the account features. We never learn who you are unless you choose to tell us.
 - Your location, settings and worship data are stored only on your device. No server of ours holds them.
 - No advertising SDKs, no analytics SDKs, no A/B testing tools, no third-party trackers.
 - The only things that leave your device are described below: place-name lookups you trigger, crash reports, content downloads, and the anonymous-identity requests to our backend.
@@ -77,8 +77,25 @@ Salah now has a backend (Firebase, Google LLC) that serves app content and healt
 backend automatically provisions an **anonymous identity** for each app install — a random
 identifier created server-side. There is no login screen, and no name or email is required. Email
 sign-in is available for linking that identity to an address you choose; Sign in with Apple and
-Google arrive with the account features. Account deletion and data export are scheduled to ship
-with those account features — until then, email us to exercise those rights.
+Google arrive with the account features.
+
+The backend now also carries the account-lifecycle machinery — built and running on our
+development environment, reaching the app with the account features:
+
+- **Account profile mirror** — a small server-side cache of your authentication record: your
+  email address (only if you choose email sign-in), a display name (only if you or your sign-in
+  provider set one), the list of sign-in providers on the account, and the account's creation and
+  last-sign-in timestamps. Firebase Authentication remains the source of truth; no photo is stored.
+- **Data export** — a JSON copy of everything the backend holds about your identity, generated
+  on demand and never stored as a file on our servers.
+- **Account deletion** — a 30-day grace window: the account stays fully usable until the window
+  ends, deletion can be cancelled explicitly at any time during it, and a daily job then purges
+  the identity and every server-side record linked to it.
+- **Account merge** — if you link a sign-in method that already belongs to another of your
+  accounts, the two identities can be merged: records re-point to the account you keep and the
+  other identity is purged immediately.
+
+Until these tools are exposed in the app, email us to exercise export or deletion rights.
 
 The backend's live surface today is small: Hosting endpoints (`/dev/v1`, `/v1`, `/dev/healthz`,
 `/healthz`) exist, and `/healthz` is token-gated (it requires a valid identity token).
@@ -91,8 +108,9 @@ settings or worship data is sent to or stored on this backend.
 Salah has no code path that reads or uploads any of the following:
 
 - name, phone number, or postal address — and your email address only if you choose email
-  sign-in (the anonymous identity of section 2.3 is a random server-generated identifier, not
-  personal information we collect from you);
+  sign-in, or a display name only if you or your sign-in provider set one on the account (the
+  account mirror of section 2.3; the anonymous identity itself is a random server-generated
+  identifier, not personal information we collect from you);
 - contacts, calendar, photos, files, microphone, or camera;
 - advertising identifiers (IDFA / GAID) — there is no ad SDK to ask for them;
 - browsing history, other apps you use, or your location while Salah is closed;
@@ -144,19 +162,24 @@ described above — is functional, not behavioural tracking.
 - **With Apple / Google (place lookups):** governed by their policies; we hold no copy.
 - **With Google Firebase (crash reports):** retained for a limited period and then expired
   automatically; we can request earlier deletion.
-- **Our backend (Firebase):** anonymous identity records — random identifiers, plus an email
-  address only if you choose email sign-in — and authentication-failure logs (route, reason,
-  status, latency, environment; retained 90 days). No location, settings or worship data. Account
-  deletion and export arrive with the account features; until then, email us.
+- **Our backend (Firebase):** anonymous identity records — random identifiers plus the small
+  account mirror of section 2.3 (email only if you choose email sign-in, display name only if
+  set, sign-in provider list, creation/last-sign-in timestamps) — and authentication-failure logs
+  (route, reason, status, latency, environment; retained 90 days). No location, settings or
+  worship data. Exports are generated on demand and not stored. Deletion keeps the account
+  usable for a 30-day grace window, then a daily job purges the identity and all linked records;
+  until the in-app tools ship, email us.
 
 ## 9. Your rights
 
 Depending on where you live (EU/UK GDPR, California CCPA/CPRA, Brazil LGPD, and similar):
 
 - **Access and portability:** everything Salah knows about you is visible in the app’s own settings
-  screens. There is no hidden profile to export.
+  screens. The backend's account export (a JSON copy of your identity records) arrives with the
+  account features — until then, email us and we will provide it.
 - **Deletion:** uninstalling the app deletes all on-device data at once. For the anonymous
-  backend identity and crash reports, email us and we will have them purged.
+  backend identity and crash reports, email us and we will have them purged. The in-app account
+  deletion (30-day grace window, explicit cancel, then full purge) arrives with the account features.
 - **Rectification:** edit your city, method and reminders in the app.
 - **No sale or sharing:** we do not sell personal information and do not share it for cross-context
   behavioural advertising. We have never received a government data request.
@@ -169,7 +192,8 @@ within 30 days.
 ## 10. Security
 
 Salah’s design is the main control: data minimisation comes first — the backend holds only
-anonymous identity records, not a profile database. The limited transmissions described above go over TLS. Your local files sit in the
+anonymous identity records and the minimal account mirror of section 2.3, not a profile
+database. The limited transmissions described above go over TLS. Your local files sit in the
 operating system’s app sandbox, protected by device encryption. We cannot recover your data for you
 — if you lose the device, so does the data on it, which is also why a device passcode matters.
 
@@ -192,7 +216,7 @@ If you are not satisfied with our answer, you may complain to your local data pr
 | Crashlytics | Google LLC (Firebase) | Crash and error reporting | Stack trace, device model, OS and app version, storage state, random crash session id |
 | Location / geocoding | Apple (iOS) · Google (Android) | Place-name ↔ coordinate lookups you trigger | Coordinates or the city text you typed |
 | App distribution | Apple App Store · Google Play | Delivery, updates, and purchases if enabled | Their own account and purchase data; we see only an entitlement flag |
-| Firebase Authentication & backend hosting | Google LLC (Firebase) | Anonymous identity, token-gated content/health endpoints (section 2.3) | Random anonymous user id; email only if you choose email sign-in; auth-failure logs (no user identifiers on successful requests) |
+| Firebase Authentication & backend hosting | Google LLC (Firebase) | Anonymous identity, account lifecycle (mirror, export, deletion, merge — section 2.3), token-gated content/health endpoints | Random anonymous user id; account mirror (email only if you choose email sign-in, display name only if set, sign-in provider list, creation/last-sign-in timestamps); auth-failure logs (no user identifiers on successful requests) |
 
 Firebase Authentication provides the anonymous identity described in section 2.3. No analytics,
 advertising, attribution, or push-notification service is used.
