@@ -164,6 +164,28 @@
   are downloaded from our content host and stored on your device. Like any internet request, the
   host sees your IP address, the time of the request and which file was asked for. That access data
   is not combined with anything about you, and the downloaded files are never uploaded back.</p>
+
+  <h3 id="quran-catalog-content">Quran catalog content</h3>
+  <p>The backend publishes a <strong>Quran catalog</strong> — the list of surahs, reciters, text
+  editions and recitations the app can download, filtered to content we have the rights to
+  distribute. Two endpoints serve it:</p>
+  <ul>
+    <li><strong>Catalog pointer</strong> (<code>/v1/catalog/current</code>) — tells the app which
+    catalog version is current. It requires the app’s anonymous identity token, like the health
+    endpoint. The answer is the same for everyone: the token is an admission check, not a
+    personalisation input. For speed, the answer may be cached at the network edge for up to
+    60 seconds <strong>per token</strong> — never shared between different installs — so a
+    sign-out or token expiry can take up to a minute to be noticed on this one endpoint.
+    Nothing about you is stored in that cache.</li>
+    <li><strong>Catalog snapshot</strong> (<code>/v1/catalog/{version}.json</code>) — the catalog
+    itself, a public, immutable file served through the content-delivery network. It contains
+    only content metadata (titles, identifiers, file checksums, distribution rights status) —
+    <strong>no personal data</strong>. Each version is kept permanently so an app that
+    downloaded it can always re-verify its bytes; corrections are published as new versions,
+    and the pointer simply moves.</li>
+  </ul>
+  <p>The catalog’s server-side records (which version is current, per-version checksums and
+  storage generations) contain no personal data and are not linked to any identity.</p>
 </section>
 
 <section>
