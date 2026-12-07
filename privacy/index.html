@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — Salah — Qibla Quran</title>
-<meta name="description" content="How Salah — Qibla Quran handles your data: location and settings stay on the device; only OS place lookups and crash reports are sent anywhere.">
+<meta name="description" content="How Salah — Qibla Quran handles your data: location and settings stay on the device; OS place lookups, crash reports, content downloads and anonymous-identity requests to our backend are the only transmissions.">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
 <section class="meta">
   <strong>Application:</strong> Salah — Qibla Quran (iOS and Android)<br>
   <strong>Publisher:</strong> Sama Business<br>
-  <strong>Effective:</strong> 6 December 2026<br>
+  <strong>Effective:</strong> 7 December 2026<br>
   <strong>Contact:</strong> <a href="mailto:privacy@salah-qibla-quran.app">privacy@salah-qibla-quran.app</a><br>
   <strong>Terms of service:</strong> <a href="/terms/">/terms/</a>
 </section>
@@ -26,10 +26,10 @@
 <section class="tldr">
   <h2>The short version</h2>
   <ul>
-    <li>There is no account, no sign-in and no profile. We never learn who you are.</li>
-    <li>Your location, settings and worship data are stored only on your device. We have no server that holds them.</li>
+    <li>There is no profile and no login screen. Our backend automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). Email sign-in is available if you choose it; Sign in with Apple / Google arrive with the account features. We never learn who you are unless you choose to tell us.</li>
+    <li>Your location, settings and worship data are stored only on your device. No server of ours holds them.</li>
     <li>No advertising SDKs, no analytics SDKs, no A/B testing tools, no third-party trackers.</li>
-    <li>Only two things ever leave your device, and both are described below: place-name lookups you trigger, and crash reports.</li>
+    <li>The only things that leave your device are described below: place-name lookups you trigger, crash reports, content downloads, and the anonymous-identity requests to our backend.</li>
     <li>We do not sell your data, and we do not share it for advertising.</li>
   </ul>
 </section>
@@ -85,17 +85,34 @@
   other than debugging. We do not attach your name, email, phone number, coordinates or Quran
   reading data to them. Google processes and retains this data under its own terms; Crashlytics
   reports expire automatically after a limited period.</p>
-  <p>Because the app has no account, there is no server-side switch to turn this off for one
-  person. If you do not want crash diagnostics sent, do not install the app, or remove it —
-  uninstalling stops all transmission immediately. If you would like a specific report removed,
-  email us the details of the crash and we will ask Google to purge it.</p>
+  <p>Crash reporting has no per-person server-side switch today. If you do not want crash
+  diagnostics sent, do not install the app, or remove it — uninstalling stops all transmission
+  immediately. If you would like a specific report removed, email us the details of the crash and
+  we will ask Google to purge it.</p>
+
+  <h3>2.3 Anonymous identity (our backend)</h3>
+  <p>Salah now has a backend (Firebase, Google LLC) that serves app content and health endpoints.
+  The backend automatically provisions an <strong>anonymous identity</strong> for each app install
+  — a random identifier created server-side. There is no login screen, and no name or email is
+  required. Email sign-in is available for linking that identity to an address you choose; Sign in
+  with Apple and Google arrive with the account features. Account deletion and data export are
+  scheduled to ship with those account features — until then, email us to exercise those
+  rights.</p>
+  <p>The backend’s live surface today is small: Hosting endpoints (<code>/dev/v1</code>,
+  <code>/v1</code>, <code>/dev/healthz</code>, <code>/healthz</code>) exist, and <code>/healthz</code>
+  is token-gated (it requires a valid identity token). Authentication <strong>failures</strong> are
+  logged — route, reason, status, latency and environment — for security monitoring; successful
+  requests are <strong>not</strong> logged with user identifiers. No location, settings or worship
+  data is sent to or stored on this backend.</p>
 </section>
 
 <section>
   <h2>3. What we never collect</h2>
   <p>Salah has no code path that reads or uploads any of the following:</p>
   <ul>
-    <li>name, email, phone number, postal address, or any account identifier;</li>
+    <li>name, phone number, or postal address — and your email address only if you choose email
+    sign-in (the anonymous identity of section 2.3 is a random server-generated identifier, not
+    personal information we collect from you);</li>
     <li>contacts, calendar, photos, files, microphone, or camera;</li>
     <li>advertising identifiers (IDFA / GAID) — there is no ad SDK to ask for them;</li>
     <li>browsing history, other apps you use, or your location while Salah is closed;</li>
@@ -142,8 +159,9 @@
 <section>
   <h2>7. Children</h2>
   <p>Salah is a general-audience worship tool and is often used by families, including children. It
-  collects no personal information from anyone, child or adult: no account, no contacts, no
-  advertising identifiers, no analytics. What it does send — crash diagnostics and the place
+  collects no personal information from anyone, child or adult: no names, no contacts, no
+  advertising identifiers, no analytics. The anonymous backend identity (section 2.3) is a random
+  identifier, not a profile. What it does send — crash diagnostics and the place
   lookups described above — is functional, not behavioural tracking.</p>
 </section>
 
@@ -156,8 +174,11 @@
     copy.</li>
     <li><strong>With Google Firebase (crash reports):</strong> retained for a limited period and
     then expired automatically; we can request earlier deletion.</li>
-    <li><strong>Our own servers:</strong> none. There is no database of users to breach, export or
-    hand over, because nothing is sent to us.</li>
+    <li><strong>Our backend (Firebase):</strong> anonymous identity records — random identifiers,
+    plus an email address only if you choose email sign-in — and authentication-failure logs
+    (route, reason, status, latency, environment; retained 90 days). No location, settings or
+    worship data. Account deletion and export arrive with the account features; until then,
+    email us.</li>
   </ul>
 </section>
 
@@ -167,12 +188,12 @@
   <ul>
     <li><strong>Access and portability:</strong> everything Salah knows about you is visible in the
     app’s own settings screens. There is no hidden profile to export.</li>
-    <li><strong>Deletion:</strong> uninstalling the app deletes all of it at once. For crash reports,
-    email us and we will have them purged.</li>
+    <li><strong>Deletion:</strong> uninstalling the app deletes all on-device data at once. For the
+    anonymous backend identity and crash reports, email us and we will have them purged.</li>
     <li><strong>Rectification:</strong> edit your city, method and reminders in the app.</li>
     <li><strong>No sale or sharing:</strong> we do not sell personal information and do not share it
-    for cross-context behavioural advertising. We have never received a government data request,
-    because there is no user data to produce.</li>
+    for cross-context behavioural advertising. We have never received a government data
+    request.</li>
     <li><strong>Do Not Track / opt-out signals:</strong> there is nothing to opt out of; the app does
     not track you across sites or apps.</li>
   </ul>
@@ -182,8 +203,8 @@
 
 <section>
   <h2>10. Security</h2>
-  <p>Salah’s design is the main control: with no account and no user database, the usual failure
-  modes do not exist. The limited transmissions described above go over TLS. Your local files sit in
+  <p>Salah’s design is the main control: data minimisation comes first — the backend holds only
+  anonymous identity records, not a profile database. The limited transmissions described above go over TLS. Your local files sit in
   the operating system’s app sandbox, protected by device encryption. We cannot recover your data
   for you — if you lose the device, so does the data on it, which is also why a device passcode
   matters.</p>
@@ -212,13 +233,15 @@
       <tr><td>Crashlytics</td><td>Google LLC (Firebase)</td><td>Crash and error reporting</td><td>Stack trace, device model, OS and app version, storage state, random crash session id</td></tr>
       <tr><td>Location / geocoding</td><td>Apple (iOS) · Google (Android)</td><td>Place-name ↔ coordinate lookups you trigger</td><td>Coordinates or the city text you typed</td></tr>
       <tr><td>App distribution</td><td>Apple App Store · Google Play</td><td>Delivery, updates, and purchases if enabled</td><td>Their own account and purchase data; we see only an entitlement flag</td></tr>
+      <tr><td>Firebase Authentication &amp; backend hosting</td><td>Google LLC (Firebase)</td><td>Anonymous identity, token-gated content/health endpoints (section 2.3)</td><td>Random anonymous user id; email only if you choose email sign-in; auth-failure logs (no user identifiers on successful requests)</td></tr>
     </tbody>
   </table>
-  <p>No analytics, advertising, attribution, push-notification, or user-account service is used.</p>
+  <p>Firebase Authentication provides the anonymous identity described in section 2.3. No
+  analytics, advertising, attribution, or push-notification service is used.</p>
 </section>
 
 <footer>
-  <p>Effective 6 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
+  <p>Effective 7 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
 </footer>
 </main>
 </body>
