@@ -141,6 +141,27 @@ downloaded from our content host and stored on your device. Like any internet re
 your IP address, the time of the request and which file was asked for. That access data is not
 combined with anything about you, and the downloaded files are never uploaded back.
 
+### Quran catalog content
+
+The backend publishes a **Quran catalog** — the list of surahs, reciters, text editions and
+recitations the app can download, filtered to content we have the rights to distribute. Two
+endpoints serve it:
+
+- **Catalog pointer** (`/v1/catalog/current`) — tells the app which catalog version is current.
+  It requires the app's anonymous identity token, like the health endpoint. The answer is the
+  same for everyone: the token is an admission check, not a personalisation input. For speed,
+  the answer may be cached at the network edge for up to 60 seconds **per token** — never
+  shared between different installs — so a sign-out or token expiry can take up to a minute
+  to be noticed on this one endpoint. Nothing about you is stored in that cache.
+- **Catalog snapshot** (`/v1/catalog/{version}.json`) — the catalog itself, a public, immutable
+  file served through the content-delivery network. It contains only content metadata (titles,
+  identifiers, file checksums, distribution rights status) — **no personal data**. Each version
+  is kept permanently so an app that downloaded it can always re-verify its bytes; corrections
+  are published as new versions, and the pointer simply moves.
+
+The catalog's server-side records (which version is current, per-version checksums and storage
+generations) contain no personal data and are not linked to any identity.
+
 ## 6. Links to other sites
 
 For attribution, Salah can open the websites of Quran text and audio publishers (for example
