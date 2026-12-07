@@ -103,6 +103,7 @@ content program. General audience (13+) is the simpler compliant position.
 
 | Effective | Change |
 |---|---|
+| 7 Dec 2026 | Phase-2 account-lifecycle surface (paired with be-salah-qq Phase 2, dev environment): account profile mirror declared (email if chosen, display name if set, sign-in provider list, creation/last-sign-in timestamps — no photo); JSON data export (on demand, never stored); account deletion with 30-day grace window + explicit cancel + daily purge; account merge with immediate source purge. "No hidden profile to export" and "deletion/export scheduled" wording corrected; short version, §2.3, §3, §8, §9, §10 + appendix updated, md + html in sync. Effective date unchanged (same-day refinement of the 7 Dec baseline); full accounts re-publish + store declarations remain the Phase-7 production gate (PRVCY-04). |
 | 7 Dec 2026 | Accounts-pivot baseline (paired with be-salah-qq Phase 1): identity now exists — backend auto-provisions anonymous Firebase identities, email sign-in available, Apple/Google + deletion/export scheduled with the account features. "No account" claims corrected; Phase-1 backend surface declared (Hosting endpoints, token-gated /healthz, auth-failure logging without success-side user identifiers). Full accounts rewrite still to come before prod auth enforcement. |
 | 6 Dec 2026 | Terms of service added at `/terms/` (`TERMS.md` + `terms/index.html`), written for
       the app as it is: calculations-not-rulings disclaimer, store-handled subscriptions, no account.
