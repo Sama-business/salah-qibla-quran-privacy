@@ -162,6 +162,30 @@ endpoints serve it:
 The catalog's server-side records (which version is current, per-version checksums and storage
 generations) contain no personal data and are not linked to any identity.
 
+### Media delivery
+
+Where a build of Salah offers recitation audio for download, the backend controls how download
+URLs are handed out:
+
+- **Download URL mint** (`POST /v1/media/urls`) — a token-gated endpoint that checks distribution
+  rights live and returns short-lived signed download URLs for the requested recordings. It is
+  request-scoped: neither the request nor the URLs it returns are stored. App Check integrity
+  signals are monitored, not enforced.
+- **Per-account download counters** — to bound abuse we keep a small usage counter per account:
+  the UTC day the daily counters belong to, media objects and mint requests today, lifetime
+  objects and requests, and the identity class (anonymous or signed-in) of the last mint.
+  **No recording identifiers are stored in these counters.** They are backend-only (the app can
+  neither read nor write them), kept while the account exists, and deleted with it.
+- **Operational logs** — mint and App Check monitoring log lines carry only event, reason,
+  outcome and environment. No user identifier, URL or token appears in them. They are kept for
+  the Cloud Logging default of 90 days.
+- **Rights-rotation records (non-personal)** — when distribution rights change, operational
+  quarantine records (object hash, recording id, rotation timestamps) and a single catalog
+  mutation-lock document coordinate the rotation. They contain no personal data and are not
+  linked to any identity. Quarantine records are kept until 24 hours after their not-before
+  time, then removed by an operator-run purge command; there is no automatic expiry yet. The
+  lock is one document, overwritten per use and deleted on release.
+
 ## 6. Links to other sites
 
 For attribution, Salah can open the websites of Quran text and audio publishers (for example
