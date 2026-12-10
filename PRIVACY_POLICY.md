@@ -2,7 +2,7 @@
 
 **Application:** Salah — Qibla Quran (iOS and Android)
 **Publisher:** Sama Business
-**Effective:** 7 December 2026
+**Effective:** 10 December 2026
 **Contact:** privacy@salah-qibla-quran.app
 **Rendered at:** https://sama-business.github.io/salah-qibla-quran-privacy/privacy/
 **Companion document:** [Terms of Service](TERMS.md) — https://sama-business.github.io/salah-qibla-quran-privacy/terms/
@@ -13,7 +13,7 @@
 
 ## The short version
 
-- There is no login screen and no social profile. Our backend automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). Email sign-in is available if you choose it; Sign in with Apple / Google arrive with the account features. The backend now also carries account tools — data export and deletion with a 30-day grace window — which reach the app with the account features. We never learn who you are unless you choose to tell us.
+- There is no login wall and no social profile. The app automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). You can optionally link Sign in with Apple or Google from More → Account; email sign-in is not offered in the app. Account tools — data export, guided merge, and deletion with a 30-day grace window — are available in the app. We never learn who you are unless you choose to tell us.
 - Your location, settings and worship data are stored only on your device. No server of ours holds them.
 - No advertising SDKs, no analytics SDKs, no A/B testing tools, no third-party trackers.
 - The only things that leave your device are described below: place-name lookups you trigger, crash reports, content downloads, and the anonymous-identity requests to our backend.
@@ -75,15 +75,12 @@ the crash and we will ask Google to purge it.
 
 Salah now has a backend (Firebase, Google LLC) that serves app content and health endpoints. The
 backend automatically provisions an **anonymous identity** for each app install — a random
-identifier created server-side. There is no login screen, and no name or email is required. Email
-sign-in is available for linking that identity to an address you choose; Sign in with Apple and
-Google arrive with the account features.
+identifier created server-side. There is no login wall, and no name or email is required. You can optionally link Sign in with Apple or Google from More → Account; email sign-in is not offered in the app.
 
-The backend now also carries the account-lifecycle machinery — built and running on our
-development environment, reaching the app with the account features:
+The account-lifecycle tools are available in the app (More → Account):
 
 - **Account profile mirror** — a small server-side cache of your authentication record: your
-  email address (only if you choose email sign-in), a display name (only if you or your sign-in
+  email address (only if your sign-in provider supplies one), a display name (only if you or your sign-in
   provider set one), the list of sign-in providers on the account, and the account's creation and
   last-sign-in timestamps. Firebase Authentication remains the source of truth; no photo is stored.
 - **Data export** — a JSON copy of everything the backend holds about your identity, generated
@@ -95,7 +92,7 @@ development environment, reaching the app with the account features:
   accounts, the two identities can be merged: records re-point to the account you keep and the
   other identity is purged immediately.
 
-Until these tools are exposed in the app, email us to exercise export or deletion rights.
+These tools are available in the app (More → Account). You can also email us to exercise export or deletion rights.
 
 The backend's live surface today is small: Hosting endpoints (`/dev/v1`, `/v1`, `/dev/healthz`,
 `/healthz`) exist, and `/healthz` is token-gated (it requires a valid identity token).
@@ -138,8 +135,7 @@ Salah keeps working without location: you can enter a city or coordinates manual
 
 Where a build of Salah offers the Quran text or recitation audio for offline use, those files are
 downloaded from our content host and stored on your device. Like any internet request, the host sees
-your IP address, the time of the request and which file was asked for. That access data is not
-combined with anything about you, and the downloaded files are never uploaded back.
+your IP address, the time of the request and which file was asked for. That access data is not combined with anything about you, and the downloaded files are never uploaded back. Recitation audio links are signed, short-lived URLs: an expired link stops working and the app requests a fresh one. Downloaded recitation files live in the app’s private storage and are excluded from iCloud and device backups; you can remove them in the app at any time to reclaim space.
 
 ### Quran catalog content
 
@@ -168,15 +164,12 @@ Where a build of Salah offers recitation audio for download, the backend control
 URLs are handed out:
 
 - **Download URL mint** (`POST /v1/media/urls`) — a token-gated endpoint that checks distribution
-  rights live and returns short-lived signed download URLs for the requested recordings. It is
-  request-scoped: neither the request nor the URLs it returns are stored. App Check integrity
-  signals are monitored, not enforced.
+  rights live and returns short-lived signed download URLs for the requested recordings. It is request-scoped: neither the request nor the URLs it returns are stored. Your identity token is sent only to our backend API — never to the storage host or any third party.
 - **Per-account download counters** — to bound abuse we keep a small usage counter per account:
   the UTC day the daily counters belong to, media objects and mint requests today, lifetime
   objects and requests, and the identity class (anonymous or signed-in) of the last mint.
-  **No recording identifiers are stored in these counters.** They are backend-only (the app can
-  neither read nor write them), kept while the account exists, and deleted with it.
-- **Operational logs** — mint and App Check monitoring log lines carry only event, reason,
+  **No recording identifiers are stored in these counters.** They are backend-only (the app can neither read nor write them), kept while the account exists, and deleted with it. A daily limit of 1,000 issued objects per identity applies: beyond it the backend refuses further link requests until the next UTC day (HTTP 429 with a Retry-After hint).
+- **Operational logs** — mint monitoring log lines carry only event, reason,
   outcome and environment. No user identifier, URL or token appears in them. They are kept for
   the Cloud Logging default of 90 days.
 - **Rights-rotation records (non-personal)** — when distribution rights change, operational
@@ -190,9 +183,7 @@ URLs are handed out:
 
 ### What we collect
 
-When a subscription event occurs (purchase, renewal, trial conversion,
-cancellation, refund, or transfer), our payment processor (RevenueCat) notifies
-our backend. For each event we store a journal record containing only:
+The subscription is a single yearly plan with a 7-day free trial where offered — there is no monthly or lifetime option. When a subscription event occurs (purchase, renewal, trial conversion, cancellation, refund, or transfer), our payment processor (RevenueCat) notifies our backend. For each event we store a journal record containing only:
 
 - **Event identifiers and timing** — the event's unique id, its type, the
   provider's event timestamp, and the time our server received it.
@@ -301,23 +292,21 @@ described above — is functional, not behavioural tracking.
 - **With Google Firebase (crash reports):** retained for a limited period and then expired
   automatically; we can request earlier deletion.
 - **Our backend (Firebase):** anonymous identity records — random identifiers plus the small
-  account mirror of section 2.3 (email only if you choose email sign-in, display name only if
+  account mirror of section 2.3 (email only if your sign-in provider supplies one, display name only if
   set, sign-in provider list, creation/last-sign-in timestamps) — and authentication-failure logs
   (route, reason, status, latency, environment; retained 90 days). No location, settings or
   worship data. Exports are generated on demand and not stored. Deletion keeps the account
   usable for a 30-day grace window, then a daily job purges the identity and all linked records;
-  until the in-app tools ship, email us.
+  the in-app tools (More → Account) perform export and deletion, or you can email us.
 
 ## 9. Your rights
 
 Depending on where you live (EU/UK GDPR, California CCPA/CPRA, Brazil LGPD, and similar):
 
 - **Access and portability:** everything Salah knows about you is visible in the app’s own settings
-  screens. The backend's account export (a JSON copy of your identity records) arrives with the
-  account features — until then, email us and we will provide it.
+  screens. The account export (a JSON copy of your identity records) is available in the app (More → Account); you can also email us and we will provide it.
 - **Deletion:** uninstalling the app deletes all on-device data at once. For the anonymous
-  backend identity and crash reports, email us and we will have them purged. The in-app account
-  deletion (30-day grace window, explicit cancel, then full purge) arrives with the account features.
+  backend identity and crash reports, email us and we will have them purged. In-app account deletion (30-day grace window, explicit cancel, then full purge) is available in More → Account.
 - **Rectification:** edit your city, method and reminders in the app.
 - **No sale or sharing:** we do not sell personal information and do not share it for cross-context
   behavioural advertising. We have never received a government data request.
@@ -354,7 +343,7 @@ If you are not satisfied with our answer, you may complain to your local data pr
 | Crashlytics | Google LLC (Firebase) | Crash and error reporting | Stack trace, device model, OS and app version, storage state, random crash session id |
 | Location / geocoding | Apple (iOS) · Google (Android) | Place-name ↔ coordinate lookups you trigger | Coordinates or the city text you typed |
 | App distribution | Apple App Store · Google Play | Delivery, updates, and purchases if enabled | Their own account and purchase data; we see only an entitlement flag |
-| Firebase Authentication & backend hosting | Google LLC (Firebase) | Anonymous identity, account lifecycle (mirror, export, deletion, merge — section 2.3), token-gated content/health endpoints | Random anonymous user id; account mirror (email only if you choose email sign-in, display name only if set, sign-in provider list, creation/last-sign-in timestamps); auth-failure logs (no user identifiers on successful requests) |
+| Firebase Authentication & backend hosting | Google LLC (Firebase) | Anonymous identity, account lifecycle (mirror, export, deletion, merge — section 2.3), token-gated content/health endpoints | Random anonymous user id; account mirror (email only if your sign-in provider supplies one, display name only if set, sign-in provider list, creation/last-sign-in timestamps); auth-failure logs (no user identifiers on successful requests) |
 
 Firebase Authentication provides the anonymous identity described in section 2.3. No analytics,
 advertising, attribution, or push-notification service is used.

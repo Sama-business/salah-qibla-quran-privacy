@@ -2,7 +2,7 @@
 
 **Application:** Salah — Qibla Quran (iOS and Android)
 **Publisher:** Sama Business
-**Effective:** 6 December 2026
+**Effective:** 10 December 2026
 **Contact:** privacy@salah-qibla-quran.app
 **Rendered at:** https://sama-business.github.io/salah-qibla-quran-privacy/terms/
 
@@ -18,10 +18,11 @@ Edit this file and `terms/index.html` together — the HTML is what users and st
   Google — we never see your card details.
 - Prayer times, qibla direction and adhan timings are **calculations, not rulings**. Verify anything
   that matters for your worship with your local mosque or a qualified scholar.
-- There is no account and no personal data on our servers, so there is nothing of yours to
-  terminate, export or hand over.
-- If you stop using the app, you are done. Delete it; cancel any subscription through your store
-  account.
+- The app provisions an anonymous backend identity; linking Sign in with Apple or Google is optional (email sign-in is not offered in the app). You can export
+  your server-side records and delete the account (30-day grace window, then full purge) — see
+  section 13 and the privacy policy.
+- If you stop using the app, delete it and cancel any subscription through your store account;
+  deleting the app does not cancel a subscription or delete the backend account.
 
 ## 1. Agreement
 
@@ -64,17 +65,20 @@ is shipped in the app; the publishers' own terms apply to their material.
 
 ## 4. Your data
 
-We collect no account data because there are no accounts. Location, settings and reading position
-stay on your device. The two things that leave it — the place lookup you trigger, and crash
-reports — are described in the [Privacy Policy](https://sama-business.github.io/salah-qibla-quran-privacy/privacy/),
+The app provisions an anonymous backend identity; you may optionally link Sign in with Apple or Google. Location, settings and reading position stay on your device. What leaves it — place lookups you trigger, crash reports, content and audio downloads, identity and account requests, and subscription events — is described in the [Privacy Policy](https://sama-business.github.io/salah-qibla-quran-privacy/privacy/),
 which is part of these terms.
 
 ## 5. Subscriptions and purchases
 
 Some features may be behind a subscription. Where they are:
 
+- **One yearly plan.** The subscription is a single yearly plan (US $24.99 per year, or the
+  price shown at checkout in your currency) with a 7-day free trial where offered. There is no
+  monthly plan and no lifetime purchase.
 - **Billing is handled by the store, not by us.** Purchases go through the Apple App Store or
-  Google Play under their own terms. We never receive or store your payment card details.
+  Google Play under their own terms, processed for us by RevenueCat. We never receive or store
+  your payment card details. Subscription events (purchase, renewal, cancellation, refund) are
+  recorded on our backend to operate the paid features — see the Subscription Event Journal section of the privacy policy.
 - **Price is what the store checkout shows**, in your currency, including any taxes the store
   applies. Prices can change; the price shown before you confirm is the price you pay.
 - **Trials**, where offered, convert to a paid subscription automatically unless cancelled before
@@ -97,6 +101,10 @@ We may add, rename or remove features — including moving a feature between the
 tiers. We will not reduce what you already paid for during a term you have already paid for, except
 where a change is required for safety, legal reasons, or to correct an error, and where the store's
 own rules apply.
+
+Content delivery is subject to fair-use bounds: the backend issues at most 1,000 signed media
+links per identity per UTC day and answers with a try-again-tomorrow response beyond that. The
+limit protects the service; it is not a reduction of what you paid for, and it resets daily.
 
 ## 7. Your device and responsibilities
 
@@ -151,10 +159,16 @@ small-claims route available to you.
 
 ## 13. Ending your use
 
-Stop using the app, delete it, and cancel any subscription through Apple or Google. There is no
-account to close and no profile to delete. Because we hold no personal data, there is nothing of
-yours to erase on our side; crash reports already sent expire on their own, or we can ask Google to
-purge a specific one.
+Stop using the app, delete it, and cancel any subscription through Apple or Google — deleting the
+app does not cancel a subscription.
+
+The backend provisions an anonymous identity for each install (linking Sign in with Apple or Google is optional; email sign-in is not offered). You
+can request an export of your server-side records, or delete the account: deletion keeps the
+account usable for a 30-day grace window, can be cancelled explicitly during it, and then a daily
+job purges the identity and every linked server-side record (account mirror, media usage
+counters, subscription-journal rows). The in-app tools (More → Account) perform both; you can also email us to exercise either right. Crash reports already sent expire on their own, or we can ask Google to purge a specific
+one. Purging the backend account does not refund or cancel store purchases; those remain governed
+by section 5.
 
 ## 14. Changes to these terms
 
