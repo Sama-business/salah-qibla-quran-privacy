@@ -18,7 +18,7 @@
 <section class="meta">
   <strong>Application:</strong> Salah — Qibla Quran (iOS and Android)<br>
   <strong>Publisher:</strong> Sama Business<br>
-  <strong>Effective:</strong> 7 December 2026<br>
+  <strong>Effective:</strong> 10 December 2026<br>
   <strong>Contact:</strong> <a href="mailto:privacy@salah-qibla-quran.app">privacy@salah-qibla-quran.app</a><br>
   <strong>Terms of service:</strong> <a href="/terms/">/terms/</a>
 </section>
@@ -26,10 +26,11 @@
 <section class="tldr">
   <h2>The short version</h2>
   <ul>
-    <li>There is no login screen and no social profile. Our backend automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). Email sign-in is available if you choose it; Sign in with Apple / Google arrive with the account features. The backend now also carries account tools — data export and deletion with a 30-day grace window — which reach the app with the account features. We never learn who you are unless you choose to tell us.</li>
+    <li>There is no login wall and no social profile. The app automatically provisions an anonymous identity — a random identifier, not your name (section 2.3). You can optionally link Sign in with Apple or Google from More → Account; email sign-in is not offered in the app. Account tools — data export, guided merge, and deletion with a 30-day grace window — are available in the app. We never learn who you are unless you choose to tell us.</li>
     <li>Your location, settings and worship data are stored only on your device. No server of ours holds them.</li>
     <li>No advertising SDKs, no analytics SDKs, no A/B testing tools, no third-party trackers.</li>
-    <li>The only things that leave your device are described below: place-name lookups you trigger, crash reports, content downloads, and the anonymous-identity requests to our backend.</li>
+    <li>The only things that leave your device are described below: place-name lookups you trigger, crash reports, content-catalog and audio downloads, the anonymous-identity and account requests to our backend, and subscription events from our payment processor.</li>
+    <li>Subscriptions, where offered, are billed by Apple and Google. Our backend keeps a minimal subscription-event journal (section 2.6) — never card details.</li>
     <li>We do not sell your data, and we do not share it for advertising.</li>
   </ul>
 </section>
@@ -93,14 +94,11 @@
   <h3>2.3 Anonymous identity (our backend)</h3>
   <p>Salah now has a backend (Firebase, Google LLC) that serves app content and health endpoints.
   The backend automatically provisions an <strong>anonymous identity</strong> for each app install
-  — a random identifier created server-side. There is no login screen, and no name or email is
-  required. Email sign-in is available for linking that identity to an address you choose; Sign in
-  with Apple and Google arrive with the account features.</p>
-  <p>The backend now also carries the account-lifecycle machinery — built and running on our
-  development environment, reaching the app with the account features:</p>
+  — a random identifier created server-side. There is no login wall, and no name or email is required. You can optionally link Sign in with Apple or Google from More → Account; email sign-in is not offered in the app.</p>
+  <p>The account-lifecycle tools are available in the app (More → Account):</p>
   <ul>
     <li><strong>Account profile mirror</strong> — a small server-side cache of your authentication
-    record: your email address (only if you choose email sign-in), a display name (only if you or
+    record: your email address (only if your sign-in provider supplies one), a display name (only if you or
     your sign-in provider set one), the list of sign-in providers on the account, and the account’s
     creation and last-sign-in timestamps. Firebase Authentication remains the source of truth; no
     photo is stored.</li>
@@ -113,13 +111,64 @@
     another of your accounts, the two identities can be merged: records re-point to the account
     you keep and the other identity is purged immediately.</li>
   </ul>
-  <p>Until these tools are exposed in the app, email us to exercise export or deletion rights.</p>
+  <p>These tools are available in the app (More → Account). You can also email us to exercise export or deletion rights.</p>
   <p>The backend’s live surface today is small: Hosting endpoints (<code>/dev/v1</code>,
   <code>/v1</code>, <code>/dev/healthz</code>, <code>/healthz</code>) exist, and <code>/healthz</code>
   is token-gated (it requires a valid identity token). Authentication <strong>failures</strong> are
   logged — route, reason, status, latency and environment — for security monitoring; successful
   requests are <strong>not</strong> logged with user identifiers. No location, settings or worship
   data is sent to or stored on this backend.</p>
+
+  <h3 id="quran-catalog-content">2.4 Content catalog and sync</h3>
+  <p>The Quran content catalog served by the backend is public: the catalog snapshot, its version
+  pointer and the change feed between versions can be fetched without an identity token, and no
+  user identifier is attached to those requests. The app uses them to download and refresh
+  licensed content. We do not record who fetched the catalog.</p>
+
+  <h3 id="media-delivery">2.5 Recitation audio — signed media links</h3>
+  <p>Where a build offers recitation audio, the app asks the backend for short-lived download links
+  (<code>POST /v1/media/urls</code>). Each link is a signed URL that expires within 60 minutes and
+  points at one content file. The request carries your anonymous identity token and the list of recording identifiers you asked for — nothing else. Your identity token is sent only to our backend API — never to the storage host or any third party. Your identity token is sent only to our backend API — never to the storage host or any third party.</p>
+  <p>To bound abuse, the backend keeps per-identity <strong>usage counters</strong>: how many links
+  were issued today (UTC day) and in total, and whether the identity is anonymous or signed-in.
+  The counters contain no recording identifiers, no URLs and no listening history; apps can
+  neither read nor write them. A daily limit of <strong>1,000 issued links per identity</strong>
+  applies: when it is reached the backend refuses further link requests until the next UTC day
+  (HTTP 429 with a <code>Retry-After</code> hint). Re-downloading the same file counts again — the
+  counter measures issuance work, not listening.</p>
+  <p>Premium recordings are additionally protected server-side: before a link to a premium
+  recording is issued, the backend verifies an active subscription entitlement with RevenueCat
+  through a <strong>read-only</strong> API lookup of the subscriber record (using the same
+  anonymous-subscriber mapping as section 2.6). No new personal data is stored for this check —
+  the verification result is held only in server memory for up to 60 seconds. If the entitlement
+  cannot be verified (for example during a processor outage), premium link requests are
+  temporarily refused; free recordings are unaffected.</p>
+
+  <h3 id="subscription-events">2.6 Subscriptions (RevenueCat) <span id="rcEvents"></span></h3>
+  <p>Purchases are handled by Apple and Google — we never see card details. The subscription is a single yearly plan with a 7-day free trial where offered — there is no monthly or lifetime option. Where the app offers a
+  subscription, our payment processor <strong>RevenueCat</strong> (RevenueCat, Inc.) delivers
+  subscription events (purchase, renewal, cancellation, refund and similar) to our backend, which
+  stores them in an append-only <strong>subscription-event journal</strong>.</p>
+  <p>Each journal row holds the event's factual fields: event type and identifier, product
+  identifier, store, price and currency as reported, purchase and expiry timestamps, transaction
+  identifiers, and the app-user identifiers needed to attach the event to your backend identity.
+  RevenueCat “subscriber attributes” (such as email or display name set there) are
+  <strong>stripped before storage and never kept</strong>. Rows are kept for a rolling
+  <strong>24-month window, or until your account is purged — whichever comes first</strong>.</p>
+  <p>A small server-only mapping table links RevenueCat's anonymous subscriber identifiers to
+  your backend identity so events land on the right account. Subscription events are recorded to
+  operate and support the paid features; they are not used for advertising or profiling.</p>
+
+  <h3 id="observability-logs">2.7 Service logs</h3>
+  <p>The backend writes minimal operational logs: one line per request (route, HTTP status,
+  latency, environment — no user identifier); authentication-failure lines (route and a reason
+  category); aggregate error and health lines (component and reason codes — never request
+  content); aggregate media-issuance and subscription-ingest counters (event kinds,
+  environment, durations — no identifiers); and aggregate entitlement-verification outcomes
+  (verified / refused / unavailable category and environment — no identifiers, no subscription
+  details). Signed URLs and authorization headers are stripped
+  from anything logged. Logs are retained for <strong>90 days</strong> under the logging
+  provider's default policy and are used only to operate and protect the service.</p>
 </section>
 
 <section>
@@ -133,9 +182,10 @@
     <li>contacts, calendar, photos, files, microphone, or camera;</li>
     <li>advertising identifiers (IDFA / GAID) — there is no ad SDK to ask for them;</li>
     <li>browsing history, other apps you use, or your location while Salah is closed;</li>
-    <li>payment details. Purchases, if and when the app offers a subscription, are handled by Apple
-    and Google. We receive only an entitlement flag on your device, never a card number or
-    transaction history held on our servers.</li>
+    <li>payment card details. Purchases are handled by Apple and Google through RevenueCat. Our
+    backend stores subscription-event records (product, price, currency, transaction identifiers,
+    expiry — section 2.6), never card numbers, and it does not build a behavioural profile from
+    your purchases.</li>
   </ul>
 </section>
 
@@ -163,7 +213,8 @@
   <p>Where a build of Salah offers the Quran text or recitation audio for offline use, those files
   are downloaded from our content host and stored on your device. Like any internet request, the
   host sees your IP address, the time of the request and which file was asked for. That access data
-  is not combined with anything about you, and the downloaded files are never uploaded back.</p>
+  is not combined with anything about you, and the downloaded files are never uploaded back.
+  Recitation audio links are signed, short-lived URLs (section 2.5): an expired link stops working and the app requests a fresh one. Downloaded recitation files live in the app’s private storage and are excluded from iCloud and device backups; you can remove them in the app at any time to reclaim space.</p>
 </section>
 
 <section>
@@ -192,12 +243,15 @@
     <li><strong>With Google Firebase (crash reports):</strong> retained for a limited period and
     then expired automatically; we can request earlier deletion.</li>
     <li><strong>Our backend (Firebase):</strong> anonymous identity records — random identifiers
-    plus the small account mirror of section 2.3 (email only if you choose email sign-in, display
-    name only if set, sign-in provider list, creation/last-sign-in timestamps) — and
-    authentication-failure logs (route, reason, status, latency, environment; retained 90 days).
-    No location, settings or worship data. Exports are generated on demand and not stored.
-    Deletion keeps the account usable for a 30-day grace window, then a daily job purges the
-    identity and all linked records; until the in-app tools ship, email us.</li>
+    plus the small account mirror of section 2.3 (email only if your sign-in provider supplies one, display
+    name only if set, sign-in provider list, creation/last-sign-in timestamps) — the media usage
+    counters of section 2.5 (purged with the account), the subscription-event journal and
+    identity mapping of section 2.6 (rolling 24 months or account purge, whichever first), and
+    the service logs of section 2.7 (retained 90 days). No location, settings or worship data.
+    Exports are generated on demand and not stored. Deletion keeps the account usable for a
+    30-day grace window, then a daily job purges the identity and all linked records. The in-app tools (More → Account) perform export and deletion; you can also email us.</li>
+    <li><strong>With RevenueCat (subscriptions):</strong> the journal above is our copy;
+    RevenueCat's own processing and retention are governed by its privacy policy.</li>
   </ul>
 </section>
 
@@ -206,12 +260,9 @@
   <p>Depending on where you live (EU/UK GDPR, California CCPA/CPRA, Brazil LGPD, and similar):</p>
   <ul>
     <li><strong>Access and portability:</strong> everything Salah knows about you is visible in the
-    app’s own settings screens. The backend’s account export (a JSON copy of your identity
-    records) arrives with the account features — until then, email us and we will provide it.</li>
+    app’s own settings screens. The account export (a JSON copy of your identity records, media usage counters and the subscription-journal rows linked to your account) is available in the app (More → Account); you can also email us and we will provide it.</li>
     <li><strong>Deletion:</strong> uninstalling the app deletes all on-device data at once. For the
-    anonymous backend identity and crash reports, email us and we will have them purged. The
-    in-app account deletion (30-day grace window, explicit cancel, then full purge) arrives with
-    the account features.</li>
+    anonymous backend identity and crash reports, email us and we will have them purged. In-app account deletion (30-day grace window, explicit cancel, then full purge) is available in More → Account.</li>
     <li><strong>Rectification:</strong> edit your city, method and reminders in the app.</li>
     <li><strong>No sale or sharing:</strong> we do not sell personal information and do not share it
     for cross-context behavioural advertising. We have never received a government data
@@ -255,16 +306,54 @@
     <tbody>
       <tr><td>Crashlytics</td><td>Google LLC (Firebase)</td><td>Crash and error reporting</td><td>Stack trace, device model, OS and app version, storage state, random crash session id</td></tr>
       <tr><td>Location / geocoding</td><td>Apple (iOS) · Google (Android)</td><td>Place-name ↔ coordinate lookups you trigger</td><td>Coordinates or the city text you typed</td></tr>
-      <tr><td>App distribution</td><td>Apple App Store · Google Play</td><td>Delivery, updates, and purchases if enabled</td><td>Their own account and purchase data; we see only an entitlement flag</td></tr>
-      <tr><td>Firebase Authentication &amp; backend hosting</td><td>Google LLC (Firebase)</td><td>Anonymous identity, account lifecycle (mirror, export, deletion, merge — section 2.3), token-gated content/health endpoints</td><td>Random anonymous user id; account mirror (email only if you choose email sign-in, display name only if set, sign-in provider list, creation/last-sign-in timestamps); auth-failure logs (no user identifiers on successful requests)</td></tr>
+      <tr><td>App distribution</td><td>Apple App Store · Google Play</td><td>Delivery, updates, and purchases if enabled</td><td>Their own account and purchase data; card details never reach us</td></tr>
+      <tr><td>Firebase Authentication &amp; backend hosting</td><td>Google LLC (Firebase)</td><td>Anonymous identity, account lifecycle (mirror, export, deletion, merge — section 2.3), token-gated content/media/health endpoints, usage counters, service logs</td><td>Random anonymous user id; account mirror (email only if your sign-in provider supplies one, display name only if set, sign-in provider list, creation/last-sign-in timestamps); media usage counters (no recording ids); service logs (no user identifiers on successful requests)</td></tr>
+      <tr><td>RevenueCat</td><td>RevenueCat, Inc.</td><td>Subscription purchase processing and event delivery (section 2.6)</td><td>Store transaction and subscription event data; app-user identifiers; subscriber attributes stripped before we store anything</td></tr>
     </tbody>
   </table>
   <p>Firebase Authentication provides the anonymous identity described in section 2.3. No
   analytics, advertising, attribution, or push-notification service is used.</p>
 </section>
 
+<section>
+  <h2>Appendix — data-surface index (registry anchors)</h2>
+  <p>This index maps the machine-readable data-surface registry maintained with the backend
+  source code to the sections of the <a href="/privacy/">privacy policy</a> that describe each
+  surface. It exists so automated checks can verify that every registered surface stays
+  documented here.</p>
+  <table>
+    <thead><tr><th>Registry id</th><th>What it is</th><th>Policy section</th></tr></thead>
+    <tbody>
+      <tr id="users"><td><code>users</code></td><td>Account mirror (server-side cache of your authentication record)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.email"><td><code>users.email</code></td><td>Email address — only if your sign-in provider supplies one (the app offers Apple and Google, not email sign-in)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.displayName"><td><code>users.displayName</code></td><td>Display name — only if you or your provider set one</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.providerIds"><td><code>users.providerIds</code></td><td>Sign-in provider list</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.createdAt"><td><code>users.createdAt</code></td><td>Account creation timestamp</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.lastSignInAt"><td><code>users.lastSignInAt</code></td><td>Last sign-in timestamp</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.deletionScheduledAt"><td><code>users.deletionScheduledAt</code></td><td>Deletion grace-window marker</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.mergedInto"><td><code>users.mergedInto</code></td><td>Merge pointer (records re-point to the account you keep)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-profile"><td><code>account-profile</code></td><td>Account profile endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-export"><td><code>account-export</code></td><td>Data export endpoint (JSON, on demand, never stored)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-deletion"><td><code>account-deletion</code></td><td>Account deletion endpoint (30-day grace, explicit cancel)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-merge"><td><code>account-merge</code></td><td>Account merge endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-lifecycle-log"><td><code>account-lifecycle-log</code></td><td>Account-lifecycle log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr id="auth-rejection-log"><td><code>auth-rejection-log</code></td><td>Authentication-failure log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr><td><code>observability-logs</code></td><td>Request, service-error and entitlement-verification log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr id="healthz"><td><code>healthz</code></td><td>Token-gated health endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="protected-stub"><td><code>protected-stub</code></td><td>Token-gated endpoint placeholder</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr><td><code>quran-catalog-content</code></td><td>Public content catalog, pointer and change feed</td><td><a href="/privacy/">§2.4</a></td></tr>
+      <tr id="media-dev"><td><code>media-dev</code></td><td>Recitation media storage (development environment)</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr id="media-prod"><td><code>media-prod</code></td><td>Recitation media storage (production environment)</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr><td><code>media-delivery</code></td><td>Signed media links, usage counters and server-side entitlement verification</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr><td><code>subscription-events</code></td><td>Subscription-event delivery from RevenueCat</td><td><a href="/privacy/">§2.6</a></td></tr>
+      <tr><td><code>rcEvents</code></td><td>Subscription-event journal (24-month rolling window or purge)</td><td><a href="/privacy/">§2.6</a></td></tr>
+      <tr id="rcMappings"><td><code>rcMappings</code></td><td>RevenueCat anonymous-id ↔ backend-identity mapping</td><td><a href="/privacy/">§2.6</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
 <footer>
-  <p>Effective 7 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
+  <p>Effective 10 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
 </footer>
 </main>
 </body>

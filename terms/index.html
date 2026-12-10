@@ -26,7 +26,7 @@
 <section class="meta">
   <strong>Application:</strong> Salah — Qibla Quran (iOS and Android)<br>
   <strong>Publisher:</strong> Sama Business<br>
-  <strong>Effective:</strong> 6 December 2026<br>
+  <strong>Effective:</strong> 10 December 2026<br>
   <strong>Contact:</strong> <a href="mailto:privacy@salah-qibla-quran.app">privacy@salah-qibla-quran.app</a>
 </section>
 
@@ -35,8 +35,8 @@
   <ul>
     <li>The app is free to install. Some features may require a subscription, bought through Apple or Google — we never see your card details.</li>
     <li>Prayer times, qibla direction and adhan timings are <strong>calculations, not rulings</strong>. Verify anything that matters for your worship with your local mosque or a qualified scholar.</li>
-    <li>There is no account and no personal data on our servers, so there is nothing of yours to terminate, export or hand over.</li>
-    <li>If you stop using the app, you are done. Delete it; cancel any subscription through your store account.</li>
+    <li>The app provisions an anonymous backend identity; linking Sign in with Apple or Google is optional (email sign-in is not offered in the app). You can export your server-side records and delete the account (30-day grace window, then full purge) — see section 13 and the privacy policy.</li>
+    <li>If you stop using the app, delete it and cancel any subscription through your store account; deleting the app does not cancel a subscription or delete the backend account.</li>
   </ul>
 </section>
 
@@ -79,9 +79,7 @@
 
 <section>
   <h2>4. Your data</h2>
-  <p>We collect no account data because there are no accounts. Location, settings and reading position
-  stay on your device. The two things that leave it — the place lookup you trigger, and crash
-  reports — are described in the
+  <p>The app provisions an anonymous backend identity; you may optionally link Sign in with Apple or Google. Location, settings and reading position stay on your device. What leaves it — place lookups you trigger, crash reports, content and audio downloads, identity and account requests, and subscription events — is described in the
   <a href="/privacy/">Privacy Policy</a>, which is part of these terms.</p>
 </section>
 
@@ -89,6 +87,7 @@
   <h2>5. Subscriptions and purchases</h2>
   <p>Some features may be behind a subscription. Where they are:</p>
   <ul>
+    <li><strong>One yearly plan.</strong> The subscription is a single yearly plan (US $24.99 per year, or the price shown at checkout in your currency) with a 7-day free trial where offered. There is no monthly plan and no lifetime purchase.</li>
     <li><strong>Billing is handled by the store, not by us.</strong> Purchases go through the Apple App Store or Google Play under their own terms. We never receive or store your payment card details.</li>
     <li><strong>Price is what the store checkout shows</strong>, in your currency, including any taxes the store applies. Prices can change; the price shown before you confirm is the price you pay.</li>
     <li><strong>Trials</strong>, where offered, convert to a paid subscription automatically unless cancelled before the trial ends.</li>
@@ -97,6 +96,7 @@
     <li><strong>Refunds</strong> are governed by the store's policy and process. Ask Apple or Google; we can support your request but cannot issue the refund ourselves.</li>
     <li><strong>Restoring a purchase</strong> is tied to the store account that bought it. If a restore fails, contact the store first, then us.</li>
     <li><strong>Family sharing, offers and regional pricing</strong> are whatever Apple or Google enables for the product; we do not control them.</li>
+    <li><strong>Event records.</strong> Purchases are processed for us by RevenueCat; subscription events (purchase, renewal, cancellation, refund) are recorded on our backend to operate the paid features — see privacy policy section 2.6. Card details never reach us.</li>
   </ul>
 </section>
 
@@ -107,6 +107,9 @@
   subscribed tiers. We will not reduce what you already paid for during a term you have already paid
   for, except where a change is required for safety, legal reasons, or to correct an error, and where
   the store's own rules apply.</p>
+  <p>Content delivery is subject to fair-use bounds: the backend issues at most 1,000 signed media
+  links per identity per UTC day and answers with a try-again-tomorrow response beyond that. The
+  limit protects the service; it is not a reduction of what you paid for, and it resets daily.</p>
 </section>
 
 <section>
@@ -166,10 +169,15 @@
 
 <section>
   <h2>13. Ending your use</h2>
-  <p>Stop using the app, delete it, and cancel any subscription through Apple or Google. There is no
-  account to close and no profile to delete. Because we hold no personal data, there is nothing of
-  yours to erase on our side; crash reports already sent expire on their own, or we can ask Google to
-  purge a specific one.</p>
+  <p>Stop using the app, delete it, and cancel any subscription through Apple or Google — deleting
+  the app does not cancel a subscription.</p>
+  <p>The backend provisions an anonymous identity for each install (linking Sign in with Apple or Google is optional; email sign-in is not offered).
+  You can request an export of your server-side records, or delete the account: deletion keeps
+  the account usable for a 30-day grace window, can be cancelled explicitly during it, and then a
+  daily job purges the identity and every linked server-side record (account mirror, media usage
+  counters, subscription-journal rows). The in-app tools (More → Account) perform both; you can also email us to exercise either right. Crash reports already sent expire on their own, or we can ask Google to purge a specific
+  one. Purging the backend account does not refund or cancel store purchases; those remain
+  governed by section 5.</p>
 </section>
 
 <section>
@@ -188,7 +196,7 @@
 </section>
 
 <footer>
-  <p>Effective 6 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
+  <p>Effective 10 December 2026 · This page loads no third-party scripts, fonts or images and sets no cookies.</p>
 </footer>
 </main>
 </body>

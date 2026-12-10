@@ -30,8 +30,7 @@ diaspora. No ads, no account, no analytics — location and settings stay on you
     coordinates.
   </p>
   <p class="quiet">
-    No ads. No account. No analytics SDK, no advertising identifier, nothing sold or shared for
-    advertising.
+    No ads. No required sign-up — the backend identity is anonymous unless you choose to link Apple or Google. No analytics SDK, no advertising identifier, nothing sold or shared for advertising.
   </p>
 </section>
 
@@ -60,10 +59,11 @@ diaspora. No ads, no account, no analytics — location and settings stay on you
 <section>
   <h2>Privacy</h2>
   <p>
-    Your location, settings and reading position never leave the device. Two things do, and both
-    are described in the policy: the place-name lookup you trigger (handled by Apple or Google)
-    and crash reports (Firebase Crashlytics). There is no account to delete and no database of you
-    to export.
+    Your location, settings and reading position never leave the device. What does leave it is
+    described in the policy: the place-name lookup you trigger (handled by Apple or Google),
+    crash reports (Firebase Crashlytics), content-catalog and audio downloads, the anonymous
+    backend identity and account tools (export, deletion with a 30-day grace window, merge), and
+    subscription events from our payment processor. No ads, no analytics SDKs, no trackers.
   </p>
   <div class="cta">
     <a href="/privacy/">Read the privacy policy</a>
@@ -72,8 +72,45 @@ diaspora. No ads, no account, no analytics — location and settings stay on you
   </div>
 </section>
 
+<section>
+  <h2>Data-surface index (registry anchors)</h2>
+  <p>This index maps the machine-readable data-surface registry maintained with the backend
+  source code to the sections of the <a href="/privacy/">privacy policy</a> that describe each
+  surface. It exists so automated checks can verify that every registered surface stays
+  documented here.</p>
+  <table>
+    <thead><tr><th>Registry id</th><th>What it is</th><th>Policy section</th></tr></thead>
+    <tbody>
+      <tr id="users"><td><code>users</code></td><td>Account mirror (server-side cache of your authentication record)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.email"><td><code>users.email</code></td><td>Email address — only if your sign-in provider supplies one (the app offers Apple and Google, not email sign-in)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.displayName"><td><code>users.displayName</code></td><td>Display name — only if you or your provider set one</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.providerIds"><td><code>users.providerIds</code></td><td>Sign-in provider list</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.createdAt"><td><code>users.createdAt</code></td><td>Account creation timestamp</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.lastSignInAt"><td><code>users.lastSignInAt</code></td><td>Last sign-in timestamp</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.deletionScheduledAt"><td><code>users.deletionScheduledAt</code></td><td>Deletion grace-window marker</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="users.mergedInto"><td><code>users.mergedInto</code></td><td>Merge pointer (records re-point to the account you keep)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-profile"><td><code>account-profile</code></td><td>Account profile endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-export"><td><code>account-export</code></td><td>Data export endpoint (JSON, on demand, never stored)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-deletion"><td><code>account-deletion</code></td><td>Account deletion endpoint (30-day grace, explicit cancel)</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-merge"><td><code>account-merge</code></td><td>Account merge endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="account-lifecycle-log"><td><code>account-lifecycle-log</code></td><td>Account-lifecycle log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr id="auth-rejection-log"><td><code>auth-rejection-log</code></td><td>Authentication-failure log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr id="observability-logs"><td><code>observability-logs</code></td><td>Request, service-error and entitlement-verification log lines</td><td><a href="/privacy/">§2.7</a></td></tr>
+      <tr id="healthz"><td><code>healthz</code></td><td>Token-gated health endpoint</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="protected-stub"><td><code>protected-stub</code></td><td>Token-gated endpoint placeholder</td><td><a href="/privacy/">§2.3</a></td></tr>
+      <tr id="quran-catalog-content"><td><code>quran-catalog-content</code></td><td>Public content catalog, pointer and change feed</td><td><a href="/privacy/">§2.4</a></td></tr>
+      <tr id="media-dev"><td><code>media-dev</code></td><td>Recitation media storage (development environment)</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr id="media-prod"><td><code>media-prod</code></td><td>Recitation media storage (production environment)</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr id="media-delivery"><td><code>media-delivery</code></td><td>Signed media links, usage counters and server-side entitlement verification</td><td><a href="/privacy/">§2.5</a></td></tr>
+      <tr id="subscription-events"><td><code>subscription-events</code></td><td>Subscription-event delivery from RevenueCat</td><td><a href="/privacy/">§2.6</a></td></tr>
+      <tr id="rcEvents"><td><code>rcEvents</code></td><td>Subscription-event journal (24-month rolling window or purge)</td><td><a href="/privacy/">§2.6</a></td></tr>
+      <tr id="rcMappings"><td><code>rcMappings</code></td><td>RevenueCat anonymous-id ↔ backend-identity mapping</td><td><a href="/privacy/">§2.6</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
 <footer>
-  <p>Policy effective 6 December 2026 · This site loads no third-party scripts, fonts or images
+  <p>Policy effective 10 December 2026 · This site loads no third-party scripts, fonts or images
   and sets no cookies.</p>
 </footer>
 </main>
